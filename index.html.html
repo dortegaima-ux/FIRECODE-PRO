@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FireCode Pro — Asistente para Sistemas Contra Incendios</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --surface2: #181c22;
+    --border: #1e2530;
+    --border-bright: #2a3545;
+    --accent: #ff4520;
+    --accent2: #ff8c00;
+    --accent-glow: rgba(255,69,32,0.15);
+    --text: #c8d4e0;
+    --text-dim: #5a6a7a;
+    --text-bright: #e8f0f8;
+    --green: #00c896;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Barlow', sans-serif;
+    --condensed: 'Barlow Condensed', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,69,32,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,69,32,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0d1015 0%, var(--bg) 100%);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,69,32,0); }
+    50% { box-shadow: 0 0 20px 4px rgba(255,69,32,0.3); }
+  }
+
+  .logo-text {
+    font-family: var(--condensed);
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    color: var(--text-bright);
+    text-transform: uppercase;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-badge {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    padding: 3px 8px;
+    letter-spacing: 1px;
+  }
+
+  /* TABS */
+  .tabs {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 2rem;
+    gap: 0;
+  }
+
+  .tab {
+    font-family: var(--condensed);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 14px 24px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+  }
+
+  .panel-header-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .panel-title {
+    font-family: var(--condensed);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* CHAT */
+  .chat-area {
+    height: 420px;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    scroll-behavior: smooth;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: var(--surface); }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--border-bright); }
+
+  .msg {
+    display: flex;
+    gap: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-avatar {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: bold;
+  }
+
+  .msg-avatar.ai {
+    background: var(--accent-glow);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+
+  .msg-avatar.user {
+    background: rgba(0,200,150,0.1);
+    border: 1px solid var(--green);
+    color: var(--green);
+  }
+
+  .msg-bubble {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    border: 1px solid var(--border);
+  }
+
+  .msg-bubble.ai {
+    background: var(--surface2);
+    border-color: var(--border-bright);
+  }
+
+  .msg-bubble.user {
+    background: rgba(0,200,150,0.05);
+    border-color: rgba(0,200,150,0.2);
+  }
+
+  .msg-bubble strong { color: var(--text-bright); }
+  .msg-bubble .norm-ref {
+    display: inline-block;
+    background: rgba(255,69,32,0.15);
+    border: 1px solid rgba(255,69,32,0.3);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    padding: 1px 6px;
+    margin: 0 2px;
+  }
+
+  /* CHAT INPUT */
+  .chat-input-area {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    background: var(--surface2);
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    color: var(--text-bright);
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+    min-height: 44px;
+    max-height: 120px;
+  }
+
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--text-dim); }
+
+  .btn-send {
+    background: var(--accent);
+    color: white;
+    border: none;
+    font-family: var(--condensed);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-send:hover { background: #ff6040; }
+  .btn-send:disabled { background: var(--border-bright); cursor: not-allowed; }
+
+  /* QUICK QUESTIONS */
+  .quick-qs {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .quick-q {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    border: 1px solid var(--border-bright);
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: none;
+    text-align: left;
+  }
+
+  .quick-q:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  /* MEMORY FORM */
+  .memory-form {
+    display: none;
+    padding: 1.5rem;
+    gap: 1.5rem;
+    flex-direction: column;
+  }
+
+  .memory-form.active { display: flex; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .form-input, .form-select {
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    color: var(--text-bright);
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus { border-color: var(--accent); }
+  .form-select option { background: var(--surface2); }
+
+  .btn-generate {
+    background: linear-gradient(135deg, var(--accent), #cc3510);
+    color: white;
+    border: none;
+    font-family: var(--condensed);
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-generate:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,69,32,0.3); }
+  .btn-generate:disabled { background: var(--border-bright); transform: none; box-shadow: none; cursor: not-allowed; }
+
+  /* OUTPUT */
+  .output-area {
+    display: none;
+    padding: 1.5rem;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .output-area.active { display: flex; }
+
+  .output-content {
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    padding: 1.5rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    max-height: 500px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+
+  .output-content::-webkit-scrollbar { width: 4px; }
+  .output-content::-webkit-scrollbar-thumb { background: var(--border-bright); }
+
+  .output-section-title {
+    font-family: var(--condensed);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    margin-top: 16px;
+    text-transform: uppercase;
+  }
+
+  .output-section-title:first-child { margin-top: 0; }
+
+  .output-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(30,37,48,0.5);
+  }
+
+  .output-row-key {
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+  }
+
+  .output-row-val {
+    color: var(--text-bright);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    text-align: right;
+  }
+
+  .output-row-val.highlight { color: var(--accent2); font-weight: bold; }
+  .output-row-val.ok { color: var(--green); }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(0,200,150,0.08);
+    border: 1px solid rgba(0,200,150,0.2);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--green);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  .btn-copy {
+    background: none;
+    border: 1px solid var(--border-bright);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .btn-copy:hover { color: var(--green); border-color: var(--green); }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--accent2);
+  }
+
+  .loading.active { display: flex; }
+
+  .loading-dots span {
+    animation: loadpulse 1.2s infinite;
+    display: inline-block;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes loadpulse { 0%,100% { opacity:0.2; } 50% { opacity:1; } }
+
+  /* NORMS PILLS */
+  .norms-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .norm-pill {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    padding: 3px 10px;
+    border: 1px solid var(--border-bright);
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+
+  .norm-pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  /* SECTION TABS */
+  .section { display: none; }
+  .section.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔥</div>
+    <div>
+      <div class="logo-text">Fire<span>Code</span> Pro</div>
+      <div style="font-family:var(--mono);font-size:0.58rem;color:var(--text-dim);letter-spacing:1px;">SUBESTACIONES ELÉCTRICAS</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <div class="header-badge">NFPA · IEEE · ASME · NACE</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('chat')">💬 Consulta de Normas</button>
+  <button class="tab" onclick="switchTab('memoria')">📄 Memoria de Cálculo</button>
+</div>
+
+<!-- ===== CHAT SECTION ===== -->
+<div id="tab-chat" class="section active">
+  <main style="padding-top:1.5rem;">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-header-dot"></div>
+        <div class="panel-title">Asistente de Normas — AFFF · Subestaciones</div>
+      </div>
+
+      <div class="norms-bar">
+        <div class="norm-pill active">NFPA 15</div>
+        <div class="norm-pill active">NFPA 11</div>
+        <div class="norm-pill active">NFPA 72</div>
+        <div class="norm-pill active">IEEE 979</div>
+        <div class="norm-pill active">ASME B31.3</div>
+        <div class="norm-pill active">ASME B31.4</div>
+        <div class="norm-pill active">NACE SP0169</div>
+        <div class="norm-pill active">SSPC</div>
+      </div>
+
+      <div class="chat-area" id="chatArea">
+        <div class="msg">
+          <div class="msg-avatar ai">AI</div>
+          <div class="msg-bubble ai">
+            <strong>Bienvenido a FireCode Pro.</strong><br><br>
+            Soy tu asistente especializado en <strong>sistemas contra incendios para subestaciones eléctricas</strong>. Tengo conocimiento profundo en:<br><br>
+            • <span class="norm-ref">NFPA 15</span> — Sistemas de agua para control de incendios<br>
+            • <span class="norm-ref">NFPA 11</span> — Espuma de baja, media y alta expansión (AFFF)<br>
+            • <span class="norm-ref">NFPA 72</span> — Sistemas de detección y alarma<br>
+            • <span class="norm-ref">IEEE 979/980</span> — Guía para protección de subestaciones<br>
+            • <span class="norm-ref">ASME B31.3 / B31.4</span> — Tuberías a presión<br>
+            • <span class="norm-ref">NACE / SSPC</span> — Protección contra corrosión<br><br>
+            Hazme cualquier consulta técnica o pregúntame sobre requisitos normativos.
+          </div>
+        </div>
+      </div>
+
+      <div class="loading" id="chatLoading">
+        <span style="color:var(--accent);">⬡</span>
+        Consultando base normativa
+        <div class="loading-dots"><span>.</span><span>.</span><span>.</span></div>
+      </div>
+
+      <div class="quick-qs">
+        <button class="quick-q" onclick="askQuick(this)">¿Densidad mínima AFFF para transformadores según NFPA 11?</button>
+        <button class="quick-q" onclick="askQuick(this)">¿Separación entre boquillas diluvio NFPA 15?</button>
+        <button class="quick-q" onclick="askQuick(this)">¿Qué dice IEEE 979 sobre protección de transformadores de potencia?</button>
+        <button class="quick-q" onclick="askQuick(this)">¿Requisitos de detección en subestaciones NFPA 72?</button>
+        <button class="quick-q" onclick="askQuick(this)">¿Clase de tubería para sistemas diluvio ASME B31.3?</button>
+        <button class="quick-q" onclick="askQuick(this)">¿Recubrimiento anticorrosión para tuberías subterráneas NACE?</button>
+      </div>
+
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chatInput" placeholder="Escribe tu consulta técnica..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+        <button class="btn-send" onclick="sendChat()" id="btnSend">
+          ▶ ENVIAR
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== MEMORIA SECTION ===== -->
+<div id="tab-memoria" class="section">
+  <main style="padding-top:1.5rem;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+
+      <!-- FORM -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-header-dot"></div>
+          <div class="panel-title">Datos del Proyecto</div>
+        </div>
+        <div class="memory-form active">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Nombre del Proyecto</label>
+              <input class="form-input" id="f-nombre" placeholder="Ej: Subestación Norte 230/69 kV" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipo de Equipo Protegido</label>
+              <select class="form-select" id="f-equipo">
+                <option value="Transformador de Potencia">Transformador de Potencia</option>
+                <option value="Transformador de Distribución">Transformador de Distribución</option>
+                <option value="Reactor Shunt">Reactor Shunt</option>
+                <option value="Banco de Capacitores">Banco de Capacitores</option>
+                <option value="Sala de Control">Sala de Control</option>
+                <option value="Edificio de Baterías">Edificio de Baterías</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipo de Sistema</label>
+              <select class="form-select" id="f-sistema">
+                <option value="Diluvio con Espuma AFFF">Diluvio con Espuma AFFF</option>
+                <option value="Diluvio con Agua">Diluvio con Agua</option>
+                <option value="Agua Nebulizada">Agua Nebulizada</option>
+                <option value="CO₂">CO₂</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Potencia del Transformador (MVA)</label>
+              <input class="form-input" id="f-potencia" type="number" placeholder="Ej: 100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Voltaje (kV)</label>
+              <input class="form-input" id="f-voltaje" placeholder="Ej: 230/69" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Volumen de Aceite (litros)</label>
+              <input class="form-input" id="f-aceite" type="number" placeholder="Ej: 45000" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Área de Aplicación (m²)</label>
+              <input class="form-input" id="f-area" type="number" placeholder="Ej: 120" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Concentración AFFF (%)</label>
+              <select class="form-select" id="f-afff">
+                <option value="3">3%</option>
+                <option value="6">6%</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Presión disponible (psi)</label>
+              <input class="form-input" id="f-presion" type="number" placeholder="Ej: 75" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">País / Norma aplicable</label>
+              <select class="form-select" id="f-pais">
+                <option value="Venezuela (NFPA)">Venezuela (NFPA)</option>
+                <option value="Colombia (NFPA + NTC)">Colombia (NFPA + NTC)</option>
+                <option value="México (NFPA + NOM)">México (NFPA + NOM)</option>
+                <option value="Internacional (NFPA)">Internacional (NFPA)</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Condiciones especiales / Notas</label>
+              <textarea class="form-input" id="f-notas" rows="3" placeholder="Ej: Zona sísmica, ambiente marino, restricciones de acceso..."></textarea>
+            </div>
+          </div>
+          <button class="btn-generate" onclick="generateMemoria()" id="btnGenerate">
+            ⬡ GENERAR MEMORIA DE CÁLCULO
+          </button>
+        </div>
+      </div>
+
+      <!-- OUTPUT -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-header-dot" style="background:var(--green)"></div>
+          <div class="panel-title">Memoria de Cálculo Generada</div>
+        </div>
+
+        <!-- Placeholder -->
+        <div id="outputPlaceholder" style="padding:3rem 2rem;text-align:center;color:var(--text-dim);">
+          <div style="font-size:3rem;margin-bottom:1rem;">📄</div>
+          <div style="font-family:var(--condensed);font-size:1rem;letter-spacing:2px;text-transform:uppercase;">Completa los datos del proyecto</div>
+          <div style="font-family:var(--mono);font-size:0.72rem;margin-top:0.5rem;">La memoria se generará aquí</div>
+        </div>
+
+        <div class="loading" id="memLoading" style="padding:2rem 1.5rem;">
+          <span style="color:var(--accent);">⬡</span>
+          Generando memoria de cálculo
+          <div class="loading-dots"><span>.</span><span>.</span><span>.</span></div>
+        </div>
+
+        <div class="output-area" id="outputArea">
+          <div class="status-bar">
+            <div class="status-dot"></div>
+            <span id="statusText">Memoria generada correctamente</span>
+          </div>
+          <div class="output-content" id="outputContent"></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-copy" onclick="copyOutput()">⧉ COPIAR TEXTO</button>
+            <button class="btn-copy" onclick="printOutput()" style="color:var(--accent2);border-color:var(--accent2);">⊞ IMPRIMIR / PDF</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+// =========== TAB SWITCH ===========
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// =========== CHAT ===========
+const CHAT_SYSTEM = `Eres FireCode Pro, un asistente de ingeniería altamente especializado en sistemas contra incendios para subestaciones eléctricas. Tu conocimiento incluye:
+
+- NFPA 15 (2017/2019): Sistemas de agua para control de incendios industriales
+- NFPA 11 (2016/2021): Espuma de baja, media y alta expansión (AFFF y FFFP)
+- NFPA 72 (2019): Sistemas nacionales de alarma de incendio y señalización
+- IEEE Std 979: Guía para la protección contra incendios de subestaciones
+- IEEE Std 980: Guía para análisis y mitigación de incendios en subestaciones
+- ASME B31.3: Tuberías de procesos
+- ASME B31.4: Sistemas de tubería para transporte de líquidos
+- NACE SP0169 / SP0188 / SP0285: Protección catódica y recubrimientos
+- SSPC (Normas de preparación de superficies y recubrimientos)
+- IEC 61936: Instalaciones de potencia superiores a 1 kV AC
+
+Cuando respondas:
+1. Siempre cita la norma específica, sección y artículo cuando sea posible. Ej: "Según NFPA 11-2021, Sección 5.3.2.1..."
+2. Da valores numéricos específicos cuando los conozcas (densidades de aplicación, presiones, caudales, etc.)
+3. Explica el razonamiento técnico detrás del requisito
+4. Si hay diferencias entre ediciones de norma, menciónalas
+5. Para sistemas AFFF en transformadores de potencia, aplica criterios específicos de NFPA 11 para Class B fires
+6. Usa terminología técnica precisa en español
+7. Sé conciso pero completo. Usa listas cuando ayude a la claridad
+8. Si no estás seguro de un valor exacto, dilo claramente y sugiere verificar en la edición oficial`;
+
+let chatHistory = [];
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  addChatMsg(msg, 'user');
+  input.value = '';
+  input.style.height = 'auto';
+  chatHistory.push({ role: 'user', content: msg });
+
+  document.getElementById('btnSend').disabled = true;
+  document.getElementById('chatLoading').classList.add('active');
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: CHAT_SYSTEM,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Error al obtener respuesta.';
+    chatHistory.push({ role: 'assistant', content: reply });
+    addChatMsg(reply, 'ai');
+  } catch(e) {
+    addChatMsg('Error de conexión. Verifica tu red e intenta nuevamente.', 'ai');
+  }
+
+  document.getElementById('chatLoading').classList.remove('active');
+  document.getElementById('btnSend').disabled = false;
+}
+
+function addChatMsg(text, role) {
+  const area = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  const label = role === 'ai' ? 'AI' : 'TÚ';
+  const formatted = text
+    .replace(/NFPA \d+/g, m => `<span class="norm-ref">${m}</span>`)
+    .replace(/IEEE \d+/g, m => `<span class="norm-ref">${m}</span>`)
+    .replace(/ASME B31\.\d/g, m => `<span class="norm-ref">${m}</span>`)
+    .replace(/NACE [A-Z0-9]+/g, m => `<span class="norm-ref">${m}</span>`)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  div.innerHTML = `
+    <div class="msg-avatar ${role}">${label}</div>
+    <div class="msg-bubble ${role}">${formatted}</div>`;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function askQuick(btn) {
+  document.getElementById('chatInput').value = btn.textContent;
+  sendChat();
+}
+
+// =========== MEMORIA ===========
+const MEMORIA_SYSTEM = `Eres FireCode Pro, experto en ingeniería de protección contra incendios para subestaciones eléctricas. Genera memorias de cálculo técnicas y profesionales.
+
+Cuando generes una memoria de cálculo para un sistema AFFF de diluvio:
+
+1. DATOS GENERALES: Resume los datos del proyecto
+2. BASE NORMATIVA: Lista las normas aplicables (NFPA 11, NFPA 15, IEEE 979, ASME B31.3, etc.)
+3. CLASIFICACIÓN DE RIESGO: Según NFPA 11 y el tipo de equipo
+4. DENSIDAD DE APLICACIÓN: Valor según norma con su justificación normativa (cita sección exacta)
+5. CÁLCULO DE CAUDAL: Q = Densidad × Área. Muestra la operación con unidades
+6. CONCENTRACIÓN Y SOLUCIÓN: Cálculo de agua y concentrado AFFF
+7. TIEMPO DE DESCARGA: Según norma aplicable
+8. VOLUMEN DE RESERVA: Cálculo del tanque requerido
+9. PRESIÓN REQUERIDA: En boquillas (mínima según fabricante y norma)
+10. SELECCIÓN DE BOQUILLAS: Tipo y cantidad estimada
+11. CRITERIOS DE TUBERÍAS: Referencia ASME B31.3 y materiales recomendados
+12. OBSERVACIONES NORMATIVAS: Puntos críticos de cumplimiento
+
+Usa formato estructurado con secciones claras, valores numéricos con unidades, y siempre cita la sección de norma que aplica. El tono debe ser técnico y profesional. Responde completamente en español.`;
+
+async function generateMemoria() {
+  const nombre = document.getElementById('f-nombre').value || 'Sin nombre';
+  const equipo = document.getElementById('f-equipo').value;
+  const sistema = document.getElementById('f-sistema').value;
+  const potencia = document.getElementById('f-potencia').value || 'No especificada';
+  const voltaje = document.getElementById('f-voltaje').value || 'No especificado';
+  const aceite = document.getElementById('f-aceite').value || 'No especificado';
+  const area = document.getElementById('f-area').value || 'No especificada';
+  const afff = document.getElementById('f-afff').value;
+  const presion = document.getElementById('f-presion').value || 'No especificada';
+  const pais = document.getElementById('f-pais').value;
+  const notas = document.getElementById('f-notas').value || 'Ninguna';
+
+  const prompt = `Genera una memoria de cálculo técnica completa para el siguiente proyecto:
+
+PROYECTO: ${nombre}
+EQUIPO A PROTEGER: ${equipo}
+SISTEMA: ${sistema}
+POTENCIA: ${potencia} MVA
+VOLTAJE: ${voltaje} kV
+VOLUMEN DE ACEITE: ${aceite} litros
+ÁREA DE APLICACIÓN: ${area} m²
+CONCENTRACIÓN AFFF: ${afff}%
+PRESIÓN DISPONIBLE: ${presion} psi
+NORMAS APLICABLES: ${pais}
+CONDICIONES ESPECIALES: ${notas}
+
+Genera la memoria de cálculo completa y detallada, con todos los cálculos numéricos, referencias normativas y resultados.`;
+
+  document.getElementById('outputPlaceholder').style.display = 'none';
+  document.getElementById('outputArea').classList.remove('active');
+  document.getElementById('memLoading').classList.add('active');
+  document.getElementById('btnGenerate').disabled = true;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: MEMORIA_SYSTEM,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || 'Error al generar memoria.';
+    renderOutput(text, nombre);
+  } catch(e) {
+    renderOutput('Error de conexión. Por favor intenta nuevamente.', nombre);
+  }
+
+  document.getElementById('memLoading').classList.remove('active');
+  document.getElementById('btnGenerate').disabled = false;
+}
+
+function renderOutput(text, nombre) {
+  const out = document.getElementById('outputContent');
+  // Render markdown-like format
+  let html = text
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text-bright)">$1</strong>')
+    .replace(/^#{1,3} (.+)$/gm, '<div class="output-section-title">$1</div>')
+    .replace(/NFPA \d+/g, m => `<span class="norm-ref">${m}</span>`)
+    .replace(/IEEE \d+/g, m => `<span class="norm-ref">${m}</span>`)
+    .replace(/ASME B31\.\d/g, m => `<span class="norm-ref">${m}</span>`)
+    .replace(/\n/g, '<br>');
+  out.innerHTML = html;
+  document.getElementById('statusText').textContent = `Memoria generada: ${nombre}`;
+  document.getElementById('outputArea').classList.add('active');
+}
+
+function copyOutput() {
+  const text = document.getElementById('outputContent').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ COPIADO';
+    setTimeout(() => btn.textContent = '⧉ COPIAR TEXTO', 2000);
+  });
+}
+
+function printOutput() {
+  const content = document.getElementById('outputContent').innerHTML;
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <html><head>
+    <title>Memoria de Cálculo — FireCode Pro</title>
+    <style>
+      body { font-family: Arial, sans-serif; font-size: 12px; line-height:1.6; margin:40px; color:#111; }
+      h1,h2,h3 { color:#cc2200; }
+      .norm-ref { background:#ffe0d0; padding:1px 5px; font-family:monospace; font-size:11px; }
+      .output-section-title { color:#cc2200; font-weight:bold; font-size:13px; border-bottom:1px solid #ddd; padding-bottom:4px; margin-top:16px; text-transform:uppercase; }
+      strong { color:#000; }
+    </style>
+    </head><body>
+    <h2>⬡ MEMORIA DE CÁLCULO — FireCode Pro</h2>
+    <hr>
+    ${content}
+    </body></html>`);
+  win.document.close();
+  win.print();
+}
+</script>
+</body>
+</html>
